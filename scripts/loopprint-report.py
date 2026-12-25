@@ -51,7 +51,7 @@ def _parse_record(raw: dict[str, Any]) -> dict[str, Any] | None:
         return None
     try:
         wall_ms = int(raw["wall_ms"])
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         return None
     accepted = raw.get("accepted")
     if not isinstance(accepted, bool):
@@ -78,7 +78,7 @@ def _load_metrics(path: Path) -> tuple[list[dict[str, Any]], int]:
                 continue
             try:
                 raw = json.loads(stripped)
-            except json.JSONDecodeError:
+            except ValueError:
                 skipped += 1
                 continue
             record = _parse_record(raw)
