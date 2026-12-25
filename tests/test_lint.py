@@ -47,6 +47,11 @@ def test_main_exit_codes():
     assert main([str(LINT), str(red)]) == 1
 
 
+def test_product_slice_ship_library_spec_lints_green():
+    spec = ROOT / "library" / "product-slice-ship" / "loop-spec.yaml"
+    assert main([str(LINT), str(spec)]) == 0
+
+
 def test_main_subprocess_exit_codes():
     green = GREEN_DIR / "morty.yaml"
     red = RED_DIR / "empty-verifier.yaml"

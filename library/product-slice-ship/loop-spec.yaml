@@ -19,7 +19,7 @@ state:
     - next action
 verifier:
   kind: lint
-  command: "git status --porcelain | test -z "$(cat)""
+  command: 'git status --porcelain | test -z "$(cat)"'
   green_means: "Worktree is clean after the intentional commit."
 stop:
   success: "verifier GREEN"
