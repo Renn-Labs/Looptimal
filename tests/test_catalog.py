@@ -57,11 +57,18 @@ def test_consumer_repo_root_finds_parent_git_dir(tmp_path):
     assert lib._consumer_repo_root(nested) == repo.resolve()
 
 
-def test_consumer_repo_root_falls_back_outside_git_repo(tmp_path):
+def test_consumer_repo_root_falls_back_outside_git_repo(tmp_path, monkeypatch):
     plain = tmp_path / "plain" / "nested"
     plain.mkdir(parents=True)
+    host_git_markers = {parent / ".git" for parent in tmp_path.resolve().parents}
+    original_exists = Path.exists
 
-    assert lib._consumer_repo_root(plain) == plain.resolve()
+    def exists_without_host_git_markers(path: Path) -> bool:
+        return path not in host_git_markers and original_exists(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "exists", exists_without_host_git_markers)
+        assert lib._consumer_repo_root(plain) == plain.resolve()
 
 
 def test_consumer_repo_root_accepts_git_file_marker(tmp_path):
